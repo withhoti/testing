@@ -156,3 +156,71 @@
 
 </body>
 </html>
+<script>
+(() => {
+  const gallery = document.querySelector(".gallery");
+  if (!gallery || gallery.children.length !== 3) return;
+
+  const original = document.createElement("div");
+  original.append(...Array.from(gallery.children));
+  gallery.append(original);
+
+  gallery.style.overflowAnchor = "none";
+  gallery.style.scrollBehavior = "auto";
+
+  let copies = [];
+  let period = 0;
+  let middle = 0;
+  let buffers = 0;
+
+  const wrap = (value, size) => ((value % size) + size) % size;
+
+  function makeCopy() {
+    const copy = original.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    return copy;
+  }
+
+  function updateLayout() {
+    const height = original.getBoundingClientRect().height;
+    if (!height || !gallery.clientHeight) return;
+
+    const progress = period
+      ? wrap(gallery.scrollTop - middle, period) / period
+      : 0;
+    const needed = Math.ceil(gallery.clientHeight / height) + 2;
+
+    if (needed === buffers && height === period) return;
+
+    if (needed !== buffers) {
+      copies.forEach(copy => copy.remove());
+      copies = [];
+      for (let i = 0; i < needed; i++) {
+        const before = makeCopy();
+        const after = makeCopy();
+        original.before(before);
+        original.after(after);
+        copies.push(before, after);
+      }
+      buffers = needed;
+    }
+
+    period = original.getBoundingClientRect().height;
+    middle = buffers * period;
+    gallery.scrollTop = middle + progress * period;
+  }
+
+  gallery.addEventListener("scroll", () => {
+    if (!period) return;
+    const offset = gallery.scrollTop - middle;
+    if (offset < -period || offset >= 2 * period) {
+      gallery.scrollTop = middle + wrap(offset, period);
+    }
+  }, { passive: true });
+
+  const observer = new ResizeObserver(updateLayout);
+  observer.observe(gallery);
+  observer.observe(original);
+  updateLayout();
+})();
+</script>
