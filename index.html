@@ -218,84 +218,41 @@
     })();
   </script>
 
-  <div id="muziek-paneel">
-    <div id="spotify-embed"></div>
-  </div>
-
-  <button id="muziek-knop" aria-label="Muziek aan/uit" title="Muziek aan/uit">
-    <span id="muziek-icoon">♪</span>
-  </button>
+  <button id="muziek-knop" type="button">play</button>
+  <audio id="muziek" src="650741__roses1401__some-say-some-do-and-something-only-just-think.mp3" loop preload="none"></audio>
 
   <style>
     #muziek-knop {
       position: fixed;
-      right: 20px;
-      bottom: 20px;
-      width: 56px;
-      height: 56px;
-      border: none;
-      border-radius: 50%;
-      background: #000;
-      color: #fff;
-      font-size: 24px;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      right: clamp(20px, 4.6875vw, 90px);
+      bottom: clamp(20px, 2.24vw, 43px);
       z-index: 9999;
-      transition: transform 0.15s, background 0.15s;
-    }
-    #muziek-knop:hover { transform: scale(1.08); }
-    #muziek-knop.speelt { background: #333; }
-
-    /* Kleine Spotify-speler boven de knop, verschijnt zodra de muziek aan gaat */
-    #muziek-paneel {
-      position: fixed;
-      right: 20px;
-      bottom: 86px;
-      width: min(300px, calc(100vw - 40px));
-      z-index: 9998;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(10px);
-      transition: opacity 0.2s, transform 0.2s;
-    }
-    #muziek-paneel.zichtbaar {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateY(0);
+      padding: 0;
+      border: none;
+      background: none;
+      color: #111;
+      font: inherit;
+      text-decoration: underline;
+      cursor: pointer;
     }
   </style>
 
   <script>
-    const PLAYLIST_ID = "3fo0kmY4OSJPGjUMNtfpc8";
+    (() => {
+      const knop = document.getElementById("muziek-knop");
+      const muziek = document.getElementById("muziek");
 
-    const knop = document.getElementById("muziek-knop");
-    const icoon = document.getElementById("muziek-icoon");
-    const paneel = document.getElementById("muziek-paneel");
-    let speler = null;
-
-    window.onSpotifyIframeApiReady = (IFrameAPI) => {
-      IFrameAPI.createController(
-        document.getElementById("spotify-embed"),
-        { uri: "spotify:playlist:" + PLAYLIST_ID, width: "100%", height: 80 },
-        (controller) => {
-          speler = controller;
-          // Knop bijwerken als iemand in de Spotify-speler zelf op pauze drukt
-          controller.addListener("playback_update", (e) => {
-            const speelt = !e.data.isPaused;
-            knop.classList.toggle("speelt", speelt);
-            icoon.textContent = speelt ? "❚❚" : "♪";
-          });
+      knop.addEventListener("click", () => {
+        if (muziek.paused) {
+          muziek.play();
+        } else {
+          muziek.pause();
         }
-      );
-    };
+      });
 
-    knop.addEventListener("click", () => {
-      if (!speler) return; // speler nog aan het laden
-      paneel.classList.add("zichtbaar");
-      speler.togglePlay();
-    });
+      muziek.addEventListener("play", () => { knop.textContent = "pause"; });
+      muziek.addEventListener("pause", () => { knop.textContent = "play"; });
+    })();
   </script>
-  <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
-  <!-- ===== einde muziekknop ===== -->
 </body>
 </html>
