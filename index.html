@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>(with) Hoti</title>
+
   <style>
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      color: #111;
       background: #fff;
+      color: #111;
       font: 700 14px/1.4 "Helvetica Neue", Arial, sans-serif;
     }
 
@@ -31,8 +32,8 @@
     }
 
     h1 { margin: 0; font: inherit; }
-    a { color: inherit; }
     p { margin: 0; }
+    a { color: inherit; }
 
     .portrait {
       position: absolute;
@@ -63,17 +64,20 @@
       height: clamp(260px, calc(100dvh - var(--gallery-top)), 791px);
       margin-inline: auto;
       overflow-y: auto;
+      overflow-anchor: none;
       overscroll-behavior-y: contain;
+      scroll-behavior: auto;
     }
 
-    .gallery img {
+    .photo-set img {
       display: block;
       width: 100%;
+      height: auto;
       aspect-ratio: 1180 / 664;
       object-fit: cover;
     }
 
-    .gallery img:first-child { aspect-ratio: 1180 / 791; }
+    .photo-set img:first-child { aspect-ratio: 1180 / 792; }
 
     :focus-visible {
       outline: 2px solid #111;
@@ -116,7 +120,8 @@
       <a href="mailto:withegzon@gmail.com">contact</a>
     </header>
 
-    <img class="portrait" src="assets/portrait.png" alt="" width="190" height="228">
+    <img class="portrait" src="assets/portrait.png"
+         alt="" width="190" height="228">
 
     <div class="notes">
       <p>eyes (closed)<br>see it in your own imagination, not in mine…</p>
@@ -130,11 +135,87 @@
 
     <main>
       <section class="gallery" aria-label="Artwork gallery" tabindex="0">
-        <img src="assets/art-1.png" alt="Two paintings with bold black, blue, red and yellow shapes">
-        <img src="assets/art-2.png" alt="Second artwork in the gallery">
-        <img src="assets/art-3.png" alt="Third artwork in the gallery">
+        <div class="photo-set">
+          <img src="assets/art-1.png" width="1180" height="792"
+               alt="Two paintings with bold black, blue, red and yellow shapes">
+          <img src="assets/art-2.png" width="1180" height="664"
+               alt="Second artwork in the gallery">
+          <img src="assets/art-3.png" width="1180" height="664"
+               alt="Third artwork in the gallery">
+        </div>
       </section>
     </main>
   </div>
+
+  <script>
+    (() => {
+      const gallery = document.querySelector(".gallery");
+      const original = gallery.querySelector(".photo-set");
+
+      let copies = [];
+      let period = 0;
+      let middle = 0;
+      let buffers = 0;
+
+      const wrap = (value, size) => ((value % size) + size) % size;
+
+      function copySet() {
+        const copy = original.cloneNode(true);
+        copy.setAttribute("aria-hidden", "true");
+        return copy;
+      }
+
+      function updateLayout() {
+        const height = original.getBoundingClientRect().height;
+        if (!height || !gallery.clientHeight) return;
+
+        const needed = Math.ceil(gallery.clientHeight / height) + 2;
+        if (height === period && needed === buffers) return;
+
+        const progress = period
+          ? wrap(gallery.scrollTop - middle, period) / period
+          : 0;
+
+        if (needed !== buffers) {
+          copies.forEach(copy => copy.remove());
+          copies = [];
+
+          for (let i = 0; i < needed; i++) {
+            const before = copySet();
+            const after = copySet();
+            original.before(before);
+            original.after(after);
+            copies.push(before, after);
+          }
+
+          buffers = needed;
+        }
+
+        period = original.getBoundingClientRect().height;
+        middle = buffers * period;
+        gallery.scrollTop = middle + progress * period;
+      }
+
+      gallery.addEventListener("scroll", () => {
+        if (!period) return;
+
+        const offset = gallery.scrollTop - middle;
+        // Return to the same visual position in the middle set.
+        if (offset < -period || offset >= 2 * period) {
+          gallery.scrollTop = middle + wrap(offset, period);
+        }
+      }, { passive: true });
+
+      updateLayout();
+
+      if ("ResizeObserver" in window) {
+        const observer = new ResizeObserver(updateLayout);
+        observer.observe(gallery);
+        observer.observe(original);
+      } else {
+        window.addEventListener("resize", updateLayout);
+      }
+    })();
+  </script>
 </body>
 </html>
