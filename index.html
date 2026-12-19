@@ -1,226 +1,140 @@
-<!DOCTYPE html>
-<html lang="nl">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Eyes (closed)</title>
-<style>
-  @font-face {
-    font-family: "AnkaCoder";
-    src: url("AnkaCoder-r.ttf") format("truetype");
-  }
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
-  html, body {
-    height: 100%;
-    overflow: hidden;
-    overscroll-behavior: none;
-  }
-  body {
-    font-family: "AnkaCoder", monospace;
-    color: #111111;
-    background: #ffffff;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 3vh 5vw;
-    text-align: center;
-  }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>(with) Hoti</title>
+  <style>
+    * { box-sizing: border-box; }
 
-  .text-block {
-    flex-shrink: 0;
-    font-size: clamp(0.7rem, 1.6vw, 1rem);
-    line-height: 1.5;
-    margin-bottom: 2vh;
-  }
-
-  .image-wrap {
-    flex: 1;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 0;
-    position: relative;
-  }
-
-  .image-wrap img {
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    display: block;
-    margin: 0 auto;
-    position: absolute;
-    opacity: 0;
-    transition: opacity 0.35s ease;
-  }
-
-  .image-wrap img.active {
-    opacity: 1;
-    position: relative;
-  }
-
-  .scroll-hint {
-    flex-shrink: 0;
-    font-size: clamp(0.65rem, 1.4vw, 0.9rem);
-    margin-top: 2vh;
-    opacity: 0.6;
-  }
-
-  @media (max-width: 600px) {
     body {
-      padding: 2vh 4vw;
+      margin: 0;
+      color: #111;
+      background: #fff;
+      font: 700 14px/1.4 "Helvetica Neue", Arial, sans-serif;
     }
-    .text-block, .scroll-hint {
-      font-size: clamp(0.6rem, 3vw, 0.8rem);
+
+    .site {
+      --edge: clamp(20px, 4.6875vw, 90px);
+      --gallery-top: clamp(250px, 24.115vw, 463px);
+      position: relative;
+      max-width: 1920px;
+      margin-inline: auto;
     }
-  }
-</style>
+
+    header {
+      position: absolute;
+      inset: clamp(20px, 2.24vw, 43px) var(--edge) auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    h1 { margin: 0; font: inherit; }
+    a { color: inherit; }
+    p { margin: 0; }
+
+    .portrait {
+      position: absolute;
+      top: clamp(46px, 3.23vw, 62px);
+      left: 50%;
+      width: clamp(96px, 9.9vw, 190px);
+      height: auto;
+      transform: translateX(-50%);
+    }
+
+    .notes, .scroll-labels {
+      position: absolute;
+      inset-inline: var(--edge);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      pointer-events: none;
+    }
+
+    .notes { top: clamp(165px, 13.65vw, 262px); }
+    .notes p:last-child { text-align: right; }
+    .scroll-labels { top: calc(var(--gallery-top) + 8vw); }
+
+    main { padding-top: var(--gallery-top); }
+
+    .gallery {
+      width: 61.46%;
+      height: clamp(260px, calc(100dvh - var(--gallery-top)), 791px);
+      margin-inline: auto;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+    }
+
+    .gallery img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1180 / 664;
+      object-fit: cover;
+    }
+
+    .gallery img:first-child { aspect-ratio: 1180 / 791; }
+
+    :focus-visible {
+      outline: 2px solid #111;
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 700px) {
+      header {
+        position: static;
+        margin: 20px var(--edge) 12px;
+      }
+
+      .portrait {
+        position: static;
+        display: block;
+        margin: 0 auto 16px;
+        transform: none;
+      }
+
+      .notes {
+        position: static;
+        margin: 0 var(--edge) 20px;
+        font-size: 12px;
+      }
+
+      .scroll-labels { display: none; }
+      main { padding: 0 0 20px; }
+
+      .gallery {
+        width: calc(100% - 2 * var(--edge));
+        height: 55dvh;
+      }
+    }
+  </style>
 </head>
 <body>
+  <div class="site">
+    <header>
+      <h1>(with) Hoti</h1>
+      <a href="mailto:withegzon@gmail.com">contact</a>
+    </header>
 
-  <div class="text-block">
-    Eyes (closed)<br>
-    (for) better experience.
+    <img class="portrait" src="assets/portrait.png" alt="" width="190" height="228">
+
+    <div class="notes">
+      <p>eyes (closed)<br>see it in your own imagination, not in mine…</p>
+      <p>you were born (alone)<br>you will die (alone)</p>
+    </div>
+
+    <div class="scroll-labels" aria-hidden="true">
+      <span>SCROLL</span>
+      <span>SCROLL</span>
+    </div>
+
+    <main>
+      <section class="gallery" aria-label="Artwork gallery" tabindex="0">
+        <img src="assets/art-1.png" alt="Two paintings with bold black, blue, red and yellow shapes">
+        <img src="assets/art-2.png" alt="Second artwork in the gallery">
+        <img src="assets/art-3.png" alt="Third artwork in the gallery">
+      </section>
+    </main>
   </div>
-
-  <div class="image-wrap" id="imageWrap">
-    <img src="artwithhotivier.png" alt="Eyes closed 1" class="active" data-index="0">
-    <img src="withotifotoart.png" alt="Eyes closed 2" data-index="1">
-    <img src="artwithhotidrie.png" alt="Eyes closed 3" data-index="2">
-  </div>
-
-  <div class="scroll-hint">(scrollen)</div>
-
-  <script>
-    const images = document.querySelectorAll('.image-wrap img');
-    let current = 0;
-
-    function showImage(index) {
-      const total = images.length;
-      index = ((index % total) + total) % total;
-      if (index === current) return;
-      images[current].classList.remove('active');
-      current = index;
-      images[current].classList.add('active');
-    }
-
-    let wheelLock = false;
-    window.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      if (wheelLock) return;
-      wheelLock = true;
-      setTimeout(() => { wheelLock = false; }, 400);
-      if (e.deltaY > 0) {
-        showImage(current + 1);
-      } else if (e.deltaY < 0) {
-        showImage(current - 1);
-      }
-    }, { passive: false });
-
-    let touchStartY = null;
-    window.addEventListener('touchstart', (e) => {
-      touchStartY = e.touches[0].clientY;
-    }, { passive: true });
-
-    window.addEventListener('touchmove', (e) => {
-      e.preventDefault();
-    }, { passive: false });
-
-    window.addEventListener('touchend', (e) => {
-      if (touchStartY === null) return;
-      const touchEndY = e.changedTouches[0].clientY;
-      const diff = touchStartY - touchEndY;
-      if (Math.abs(diff) > 40) {
-        if (diff > 0) {
-          showImage(current + 1);
-        } else {
-          showImage(current - 1);
-        }
-      }
-      touchStartY = null;
-    });
-
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown') showImage(current + 1);
-      if (e.key === 'ArrowUp') showImage(current - 1);
-    });
-  </script>
-
 </body>
 </html>
-<script>
-(() => {
-  const gallery = document.querySelector(".gallery");
-  if (!gallery || gallery.children.length !== 3) return;
-
-  const original = document.createElement("div");
-  original.append(...Array.from(gallery.children));
-  gallery.append(original);
-
-  gallery.style.overflowAnchor = "none";
-  gallery.style.scrollBehavior = "auto";
-
-  let copies = [];
-  let period = 0;
-  let middle = 0;
-  let buffers = 0;
-
-  const wrap = (value, size) => ((value % size) + size) % size;
-
-  function makeCopy() {
-    const copy = original.cloneNode(true);
-    copy.setAttribute("aria-hidden", "true");
-    return copy;
-  }
-
-  function updateLayout() {
-    const height = original.getBoundingClientRect().height;
-    if (!height || !gallery.clientHeight) return;
-
-    const progress = period
-      ? wrap(gallery.scrollTop - middle, period) / period
-      : 0;
-    const needed = Math.ceil(gallery.clientHeight / height) + 2;
-
-    if (needed === buffers && height === period) return;
-
-    if (needed !== buffers) {
-      copies.forEach(copy => copy.remove());
-      copies = [];
-      for (let i = 0; i < needed; i++) {
-        const before = makeCopy();
-        const after = makeCopy();
-        original.before(before);
-        original.after(after);
-        copies.push(before, after);
-      }
-      buffers = needed;
-    }
-
-    period = original.getBoundingClientRect().height;
-    middle = buffers * period;
-    gallery.scrollTop = middle + progress * period;
-  }
-
-  gallery.addEventListener("scroll", () => {
-    if (!period) return;
-    const offset = gallery.scrollTop - middle;
-    if (offset < -period || offset >= 2 * period) {
-      gallery.scrollTop = middle + wrap(offset, period);
-    }
-  }, { passive: true });
-
-  const observer = new ResizeObserver(updateLayout);
-  observer.observe(gallery);
-  observer.observe(original);
-  updateLayout();
-})();
-</script>
