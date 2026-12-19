@@ -218,7 +218,7 @@
     })();
   </script>
 
-  <div id="muziek-paneel">
+    <div id="muziek-paneel">
     <div id="spotify-embed"></div>
   </div>
 
@@ -246,11 +246,13 @@
     #muziek-knop:hover { transform: scale(1.08); }
     #muziek-knop.speelt { background: #333; }
 
-    /* Kleine Spotify-speler boven de knop, verschijnt zodra de muziek aan gaat */
+    /* Spotify-speler boven de knop, verschijnt zodra de muziek aan gaat */
     #muziek-paneel {
       position: fixed;
       right: 20px;
       bottom: 86px;
+      border-radius: 12px;
+      overflow: hidden;
       width: min(300px, calc(100vw - 40px));
       z-index: 9998;
       opacity: 0;
@@ -266,7 +268,7 @@
   </style>
 
   <script>
-    const PLAYLIST_ID = "3fo0kmY4OSJPGjUMNtfpc8";
+    const SPOTIFY_URI = "spotify:album:26M3xlJPyIu4g8maiT1Jb9";
 
     const knop = document.getElementById("muziek-knop");
     const icoon = document.getElementById("muziek-icoon");
@@ -276,7 +278,7 @@
     window.onSpotifyIframeApiReady = (IFrameAPI) => {
       IFrameAPI.createController(
         document.getElementById("spotify-embed"),
-        { uri: "spotify:playlist:" + PLAYLIST_ID, width: "100%", height: 80 },
+        { uri: SPOTIFY_URI, width: "100%", height: 152 },
         (controller) => {
           speler = controller;
           // Knop bijwerken als iemand in de Spotify-speler zelf op pauze drukt
@@ -297,5 +299,3 @@
   </script>
   <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
   <!-- ===== einde muziekknop ===== -->
-</body>
-</html>
